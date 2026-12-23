@@ -38,11 +38,6 @@ window-decoration = true
 window-step-resize = true
 
 
-# ── 滚动回溯 ─────────────────────────────────────────────────
-# AI 工具单次输出可达上万行，大幅提升 scrollback
-scrollback-limit = 1000000
-
-
 # ── 剪贴板与粘贴 ──────────────────────────────────────────────
 clipboard-read = ask
 clipboard-write = allow
@@ -80,8 +75,8 @@ keybind = super+w=close_surface
 # 分屏导航（Vim 风格 + 方向键）
 keybind = super+h=goto_split:left
 keybind = super+l=goto_split:right
-keybind = super+k=goto_split:top
-keybind = super+j=goto_split:bottom
+keybind = super+k=goto_split:up
+keybind = super+j=goto_split:down
 keybind = super+left=goto_split:previous
 keybind = super+right=goto_split:next
 
@@ -125,5 +120,5 @@ keybind = super+equal=increase_font_size:1
 keybind = super+minus=decrease_font_size:1
 keybind = super+0=reset_font_size
 
-# 快速清屏
-keybind = super+k=clear_screen
+# 清屏并清空回滚历史
+keybind = super+alt+k=clear_screen

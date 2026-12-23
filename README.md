@@ -40,7 +40,9 @@ Back up any files you have customized before updating.
 4. Repeat with the [dark theme](themes/codex/inkshade-dark.theme).
 5. Switch between appearances to check the sidebar and text colors.
 
-The light theme uses warm ivory. The dark theme uses charcoal.
+If the sidebar has a black scrollbar on a white track, check
+[High contrast mode](themes/codex/README.md#侧栏滚动条) in Settings → Appearance.
+Choose Off for a transparent track, or keep it on if you need higher contrast.
 
 ### Installation notes
 
@@ -80,9 +82,9 @@ text and selection colors change together.
 
 | App | What to check |
 | --- | --- |
-| Codex | Sidebar text and added or removed lines in a diff |
-| Cursor / VS Code / Zed | [Code samples](themes/vscode/fixtures/README.md), search matches and selections |
-| Typora / Obsidian | [Markdown sample](themes/vscode/fixtures/visual-test.md), headings, quotes, tables and code blocks |
+| Codex | Sidebar text, scrollbar track and added or removed lines in a diff |
+| Cursor / VS Code / Zed | [Code samples](themes/vscode/fixtures/README.md), search matches, selections, scrollbar hover and keyboard focus |
+| Typora / Obsidian | [Markdown sample](themes/vscode/fixtures/visual-test.md), headings, quotes, tables, code blocks, scrollbar corners and the active file |
 | Ghostty | [ANSI 16-color test](themes/ghostty/README.md#验证), selections and cursor readability |
 
 Cursor and VS Code include five modes.

@@ -70,17 +70,28 @@ body {
     height: 8px;
 }
 
-::-webkit-scrollbar-track {
+::-webkit-scrollbar:hover,
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
     background: transparent;
 }
 
+/* Typora overrides horizontal thumbs when the pointer enters the sidebar. */
+#typora-sidebar div.sidebar-content-content::-webkit-scrollbar-thumb:horizontal,
+#typora-sidebar:hover div.sidebar-content-content::-webkit-scrollbar-thumb:horizontal,
 ::-webkit-scrollbar-thumb {
-    background: var(--hairline);
+    background-color: var(--scrollbar-thumb-bg);
     border-radius: 4px;
 }
 
+#typora-sidebar div.sidebar-content-content::-webkit-scrollbar-thumb:horizontal:hover,
 ::-webkit-scrollbar-thumb:hover {
-    background: var(--muted-soft);
+    background-color: var(--inkshade-scrollbar-hover-thumb-bg);
+}
+
+#typora-sidebar div.sidebar-content-content::-webkit-scrollbar-thumb:horizontal:active,
+::-webkit-scrollbar-thumb:active {
+    background-color: var(--scrollbar-active-thumb-bg);
 }
 
 /* ============================================================

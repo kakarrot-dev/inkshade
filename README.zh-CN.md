@@ -40,7 +40,7 @@
 4. 使用[深色主题](themes/codex/inkshade-dark.theme)重复上述操作。
 5. 切换明暗模式，检查侧栏背景和文字颜色。
 
-浅色模式使用暖象牙画布，深色模式使用炭灰画布。
+若侧栏出现白底黑色滚动条，可在「设置 → 外观」中关闭[高对比度模式](themes/codex/README.md#侧栏滚动条)以恢复透明轨道。如需更强的对比度，可保留此选项。
 
 ### 安装注意事项
 
@@ -76,9 +76,9 @@ theme = light:inkshade-light,dark:inkshade-dark
 
 | 应用 | 检查内容 |
 | --- | --- |
-| Codex | 侧栏文字、代码差异中的新增与删除颜色 |
-| Cursor / VS Code / Zed | [代码样例](themes/vscode/fixtures/README.md)、搜索结果与选区 |
-| Typora / Obsidian | [Markdown 样例](themes/vscode/fixtures/visual-test.md)、标题、引用、表格与代码块 |
+| Codex | 侧栏文字、滚动条轨道、代码差异中的新增与删除颜色 |
+| Cursor / VS Code / Zed | [代码样例](themes/vscode/fixtures/README.md)、搜索结果、选区、滚动条悬停与键盘焦点 |
+| Typora / Obsidian | [Markdown 样例](themes/vscode/fixtures/visual-test.md)、标题、引用、表格、代码块、滚动条交角与当前文件标记 |
 | Ghostty | [ANSI 16 色测试](themes/ghostty/README.md#验证)、选区和光标文字 |
 
 Cursor 与 VS Code 提供五种模式。

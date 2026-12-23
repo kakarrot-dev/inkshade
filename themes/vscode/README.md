@@ -87,7 +87,7 @@ Copy-Item -Path 'themes\vscode\*' -Destination $target -Recurse -Force
 
 - 工作台颜色来自 `tokens/tokens.json` 的 `colors` 与 `editor`
 - 语法高亮来自 `syntax`
-- 默认 Light/Dark 各覆盖 223 个工作台状态、33 组 TextMate fallback 和 Semantic Highlighting
+- 默认 Light/Dark 各覆盖 224 个工作台状态、33 组 TextMate fallback 和 Semantic Highlighting
 - VS Code 1.90 起支持单独指定搜索命中的文字颜色。较早版本保留原语法色，Cursor 的表现取决于内置编辑器版本。
 - 辅助主题通过 VS Code 原生 `include` 继承默认主题并覆盖模式差异
 

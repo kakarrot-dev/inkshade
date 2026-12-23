@@ -21,6 +21,9 @@
     --muted-soft: #a39e93;
     --hairline: #3d3d3a;
     --hairline-soft: #343533;
+    --scrollbar-thumb-bg: #bbb6a899;
+    --inkshade-scrollbar-hover-thumb-bg: #bbb6a8bf;
+    --scrollbar-active-thumb-bg: #bbb6a8e6;
     --canvas: #2d2e2d;
     --surface-soft: #2a2b2a;
     --surface-card: #303030;

@@ -50,14 +50,22 @@ def require_color(name: str, actual: str | None, expected: str) -> None:
         fail(f"{name}: expected {expected}, got {actual}")
 
 
-def require_contrast(name: str, foreground: str, background: str) -> None:
+def require_contrast(name: str, foreground: str, background: str, minimum: float = 4.5) -> float:
     ratio = contrast(foreground, background)
-    if ratio < 4.5:
-        fail(f"{name}: contrast {ratio:.2f}:1 is below 4.5:1 ({foreground} on {background})")
+    if ratio < minimum:
+        fail(f"{name}: contrast {ratio:.2f}:1 is below {minimum}:1 ({foreground} on {background})")
+    return ratio
 
 
 def composite(overlay: str, background: str) -> str:
-    """Blend an #RRGGBBAA highlight over an opaque editor background."""
+    """Blend theme colors over an opaque surface before testing contrast."""
+    if overlay.startswith("rgba("):
+        r, g, b, a = overlay[5:-1].split(",")
+        overlay = "#" + bytes([int(r), int(g), int(b), round(float(a) * 255)]).hex()
+    if re.fullmatch(r"#[\da-fA-F]{6}", overlay):
+        return overlay
+    if not re.fullmatch(r"#[\da-fA-F]{8}", overlay):
+        fail(f"invalid overlay color: {overlay}")
     alpha = int(overlay[7:9], 16) / 255
     channels = []
     for i in (1, 3, 5):
@@ -65,6 +73,20 @@ def composite(overlay: str, background: str) -> str:
         back = int(background[i:i + 2], 16)
         channels.append(round(front * alpha + back * (1 - alpha)))
     return "#" + bytes(channels).hex()
+
+
+def validate_scrollbar(name: str, muted: str, states: tuple[str, ...],
+                       surfaces: tuple[str, ...], minimum: float = 3.0) -> None:
+    require_color(f"{name}.scrollbar.base", states[0][:7], muted)
+    # Zed exposes only the first two states. Check each on both text and panel surfaces.
+    for surface in surfaces:
+        previous = 0.0
+        for state, color in zip(("normal", "hover", "active"), states):
+            thumb = composite(color, surface)
+            ratio = require_contrast(f"{name}.scrollbar.{state}", thumb, surface, minimum)
+            if ratio <= previous:
+                fail(f"{name}.scrollbar.{state}: contrast must increase on {surface}")
+            previous = ratio
 
 
 def validate_token_shape(tokens: dict[str, object]) -> None:
@@ -115,6 +137,29 @@ def validate_contrast(tokens: dict[str, object]) -> None:
                 require_contrast(f"syntax.{mode}.{role} on {surface}", color, editor[surface])
 
 
+def validate_vscode_controls(mode: str, ui: dict[str, str], muted: str) -> None:
+    name = f"vscode.{mode}"
+    validate_scrollbar(
+        name, muted,
+        (ui["scrollbarSlider.background"], ui["scrollbarSlider.hoverBackground"],
+         ui["scrollbarSlider.activeBackground"]),
+        (ui["editor.background"], ui["sideBar.background"]),
+        4.5 if mode.endswith("high-contrast") else 3.0,
+    )
+    for key in ("list.highlightForeground", "list.focusHighlightForeground"):
+        for surface in ("sideBar.background", "list.hoverBackground", "list.focusBackground",
+                        "list.activeSelectionBackground", "list.inactiveSelectionBackground",
+                        "list.inactiveFocusBackground", "quickInput.background", "quickInputList.focusBackground"):
+            require_contrast(f"{name}.{key} on {surface}", ui[key], ui[surface])
+    require_contrast(f"{name}.list.inactiveFocusBackground", ui["list.inactiveFocusBackground"],
+                     ui["sideBar.background"], 1.1)
+    for key in ("statusBar.focusBorder", "statusBarItem.focusBorder"):
+        for surface in ("statusBar.background", "statusBar.noFolderBackground", "statusBar.debuggingBackground",
+                        "statusBarItem.remoteBackground", "statusBarItem.prominentBackground"):
+            require_contrast(f"{name}.{key} on {surface}", composite(ui[key], ui[surface]), ui[surface], 3.0)
+    require_contrast(f"{name}.debugging", ui["statusBar.debuggingForeground"], ui["statusBar.debuggingBackground"])
+
+
 def validate_vscode(tokens: dict[str, object], ansi_blue: dict[str, str]) -> None:
     suffixes = {
         "light": "", "dark": "-dark", "dark-dimmed": "-dark-dimmed",
@@ -135,6 +180,7 @@ def validate_vscode(tokens: dict[str, object], ansi_blue: dict[str, str]) -> Non
         ui = theme["colors"]
         if "include" in theme:
             ui = {**load_json(directory / theme["include"])["colors"], **ui}
+        validate_vscode_controls(mode, ui, colors["muted"])
         fields = {
             "descriptionForeground": editor["foreground-muted"],
             "editor.background": editor["canvas-default"],
@@ -224,6 +270,15 @@ def validate_zed(tokens: dict[str, object], ansi_blue: dict[str, str]) -> None:
         }
         for key, color in fields.items():
             require_color(f"zed.{mode}.{key}", style.get(key), color + "ff")
+        validate_scrollbar(
+            f"zed.{mode}", colors["muted"],
+            (style["scrollbar.thumb.background"], style["scrollbar.thumb.hover_background"]),
+            (style["editor.background"], style["surface.background"]),
+        )
+        require_color(f"zed.{mode}.scrollbar.track", style.get("scrollbar.track.background"), "#00000000")
+        elevated = style["elevated_surface.background"]
+        for key in ("element.hover", "ghost_element.hover"):
+            require_contrast(f"zed.{mode}.{key}", composite(style[key], elevated), elevated, 1.1)
         if style["terminal.ansi.dim_blue"].lower() == style["terminal.ansi.dim_cyan"].lower():
             fail(f"zed.{mode}: dim blue and cyan must differ")
         for key in ("terminal.ansi.blue", "terminal.ansi.cyan", "terminal.ansi.yellow"):
@@ -244,17 +299,47 @@ def validate_zed(tokens: dict[str, object], ansi_blue: dict[str, str]) -> None:
                     require_contrast(f"zed.{mode}.{key}.{role} on {surface}", color, background)
 
 
+def require_css_rule(css: str, selector: str, declaration: str) -> None:
+    """Check a selector in a standalone or comma-separated theme rule."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.DOTALL)
+    for selectors, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+        if selector in (item.strip() for item in selectors.split(",")):
+            if declaration in (item.strip() for item in body.split(";")):
+                return
+    fail(f"missing CSS rule for {selector}: {declaration}")
+
+
 def validate_writing_themes(tokens: dict[str, object]) -> None:
     obsidian = (ROOT / "themes" / "obsidian" / "theme.css").read_text(encoding="utf-8")
+    base = (ROOT / "themes" / "typora" / ".inkshade-base.css").read_text(encoding="utf-8")
+    for part in ("track", "corner"):
+        require_css_rule(base, f"::-webkit-scrollbar-{part}", "background: transparent")
+    thumb = "::-webkit-scrollbar-thumb"
+    hover = "--inkshade-scrollbar-hover-thumb-bg"
+    thumb_vars = ("--scrollbar-thumb-bg", hover, "--scrollbar-active-thumb-bg")
+    horizontal = f"#typora-sidebar div.sidebar-content-content{thumb}:horizontal"
+    for state, variable in zip(("", ":hover", ":active"), thumb_vars):
+        for selector in (thumb, horizontal):
+            require_css_rule(base, selector + state, f"background-color: var({variable})")
+    require_css_rule(obsidian, f"body.styled-scrollbars {thumb}:hover:not(:active)",
+                     f"background-color: var({hover})")
+    require_css_rule(obsidian, ".nav-file-title.is-active",
+                     "background-image: linear-gradient(to right, var(--text-accent) 3px, transparent 3px)")
     for mode, colors in tokens["colors"].items():
         syntax = tokens["syntax"][mode]
         editor = tokens["editor"][mode]
         filename = "inkshade-light.css" if mode == "light" else "inkshade-dark.css"
         typora = (ROOT / "themes" / "typora" / filename).read_text(encoding="utf-8")
+        if '@import url(".inkshade-base.css");' not in typora:
+            fail(f"typora.{mode}: missing shared styles")
         selector = "body" if mode == "light" else "body.theme-dark"
         block = obsidian.partition(selector + " {")[2].partition("}")[0]
         for app, css in (("typora", typora), ("obsidian", block)):
             values = dict(re.findall(r"(--[\w-]+):\s*([^;]+);", css))
+            surfaces = (("--canvas", "--surface-soft") if app == "typora"
+                        else ("--background-primary", "--sidebar-background"))
+            validate_scrollbar(f"{app}.{mode}", colors["muted"], tuple(values[key] for key in thumb_vars),
+                               tuple(values[key] for key in surfaces))
             require_color(f"{app}.{mode}.text-accent", values.get("--text-accent"), colors["text-accent"])
             for role in ("comment", "number", "function", "keyword", "string", "tag", "type"):
                 require_color(f"{app}.{mode}.{role}", values.get(f"--code-{role}"), syntax[role])
@@ -271,6 +356,14 @@ def validate_writing_themes(tokens: dict[str, object]) -> None:
                     "--search-hit-bg-color": colors["search-hit"],
                 }
             else:
+                if values.get("--scrollbar-bg", "transparent" if mode == "dark" else None) != "transparent":
+                    fail(f"obsidian.{mode}: expected a transparent scrollbar track")
+                sidebar = values["--sidebar-background"]
+                active = composite(values["--nav-item-background-active"], sidebar)
+                hovered = composite(values["--nav-item-background-hover"], sidebar)
+                require_contrast(f"obsidian.{mode}.nav states", active, hovered, 1.1)
+                require_contrast(f"obsidian.{mode}.nav marker", values["--text-accent"], active, 3.0)
+                require_contrast(f"obsidian.{mode}.nav text", values["--nav-item-color-active"], active)
                 fields = {
                     "--inkshade-muted": colors["muted"],
                     "--inkshade-muted-soft": colors["muted-soft"],
@@ -298,6 +391,10 @@ def validate_codex(tokens: dict[str, object]) -> None:
         expected = tokens["colors"][mode]
         if payload["variant"] != mode:
             fail(f"{path.relative_to(ROOT)}: variant mismatch")
+        # Higher legacy values can opt both modes into Codex's high contrast UI on migration.
+        expected_contrast = 45 if mode == "light" else 60
+        if payload["theme"].get("contrast") != expected_contrast:
+            fail(f"codex.{mode}: expected contrast {expected_contrast}")
         if payload["theme"]["accent"] != expected["primary"]:
             fail(f"{path.relative_to(ROOT)}: accent token drift")
         if payload["theme"]["surface"] != expected["canvas"]:
@@ -312,6 +409,17 @@ def validate_codex(tokens: dict[str, object]) -> None:
 
 
 def validate_ghostty(tokens: dict[str, object]) -> dict[str, str]:
+    config = (ROOT / "themes" / "ghostty" / "config.ghostty").read_text(encoding="utf-8")
+    if re.search(r"^\s*scrollback-limit(?:-bytes|-lines)?\s*=", config, re.MULTILINE):
+        fail("ghostty: leave scrollback capacity at the client default")
+    bindings = {}
+    for keys, action in re.findall(r"^\s*keybind\s*=\s*([^\s=]+)\s*=\s*(\S+)", config, re.MULTILINE):
+        if keys in bindings:
+            fail(f"ghostty: duplicate shortcut {keys}")
+        bindings[keys] = action
+    if bindings.get("super+k") != "goto_split:up" or bindings.get("super+alt+k") != "clear_screen":
+        fail("ghostty: check the shortcuts for moving up and clearing scrollback")
+
     # The editors share Ghostty's standard blue, which has no dedicated token.
     ansi_blue = {}
     for mode in ("light", "dark"):

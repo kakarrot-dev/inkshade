@@ -16,6 +16,10 @@
 
 ### Fixed
 
+- Codex Light uses a contrast value of 45 to avoid enabling high contrast mode when migrating older settings. For an existing black-on-white scrollbar, check [High contrast mode](themes/codex/README.md#侧栏滚动条).
+- Scrollbars are easier to see in Cursor, VS Code, Zed, Typora and Obsidian. Typora keeps the corner transparent when both scrollbars are visible. Obsidian marks the active file with an accent stripe.
+- Cursor and VS Code improve list matches, inactive focus and status bar focus borders. Dark Zed popovers show a distinct hover color.
+- The optional Ghostty configuration keeps the default scrollback capacity. On macOS, `⌘K` moves to the split above and `⌥⌘K` clears the screen and scrollback.
 - Cursor, VS Code and Zed now distinguish ANSI blue from cyan. Inactive tabs in unfocused editor groups are easier to read in all five Cursor and VS Code themes. The light Ghostty block cursor has more contrast with the character underneath.
 - Selected text in high contrast modes and inherited constants and diff headers in Dark Dimmed are easier to read.
 - Obsidian fixes cover translucent title bars, note properties and wide tables in narrow panes. The manifest name now matches the installation folder.
@@ -23,7 +27,7 @@
 ### Added
 
 - [Theme checks](README.md#check-your-theme) for search and selection in the [editor samples](themes/vscode/fixtures/README.md) and text formatting in the [Markdown sample](themes/vscode/fixtures/visual-test.md).
-- [Validation](scripts/validate.py) for more token mappings and foreground/background pairs, including search results, selections and the current line.
+- [Validation](scripts/validate.py) for token mappings, search results, selections, the current line, scrollbars, hover and focus colors, Codex contrast settings and Ghostty shortcuts and scrollback.
 
 ### Removed
 
@@ -53,6 +57,10 @@ The first stable release included shared design tokens, light and dark themes fo
 
 **修复**
 
+- Codex 浅色主题的对比度调整为 45，避免迁移旧设置时自动打开高对比度模式。已有的黑白滚动条可通过[外观设置](themes/codex/README.md#侧栏滚动条)调整。
+- 增强 Cursor、VS Code、Zed、Typora 和 Obsidian 的滚动条辨识度。Typora 双向滚动时交角保持透明，Obsidian 给当前文件增加强调色竖线。
+- 改善 Cursor 和 VS Code 的列表匹配文字、失焦位置与状态栏焦点边框，修复 Zed 深色弹层中悬停背景与底色相同的问题。
+- Ghostty 可选配置沿用默认回滚容量。在 macOS 上，`⌘K` 切换到上方分屏，`⌥⌘K` 清屏并清空回滚历史。
 - Cursor、VS Code 和 Zed 的终端已区分 ANSI 蓝色与青色。Cursor 和 VS Code 五种主题提高了失焦编辑器组中非活动标签的文字对比度，Ghostty 浅色主题提高了块状光标下字符的对比度。
 - 改善高对比模式中选中文字的可读性，修正 Dark Dimmed 继承的部分常量和 Diff 标题颜色。
 - 修正 Obsidian 半透明标题栏、笔记属性布局及窄窗口下的宽表格显示。清单名称与安装目录已统一。
@@ -60,7 +68,7 @@ The first stable release included shared design tokens, light and dark themes fo
 **新增**
 
 - [主题检查方法](README.zh-CN.md#检查主题)，包括[编辑器样例](themes/vscode/fixtures/README.md)中的搜索与选区检查，以及 [Markdown 样例](themes/vscode/fixtures/visual-test.md)中的排版检查。
-- [验证脚本](scripts/validate.py)增加 Token 映射与前景、背景对比度检查，覆盖搜索结果、选区和当前行。
+- [验证脚本](scripts/validate.py)检查 Token 映射、搜索结果、选区、当前行、滚动条、悬停与焦点配色，以及 Codex 对比度和 Ghostty 快捷键与回滚配置。
 
 **移除**
 

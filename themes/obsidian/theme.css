@@ -158,11 +158,12 @@ body {
     --nav-item-color-hover: #29271d;
     --nav-item-color-active: #29271d;
     --nav-item-background-hover: rgba(61, 57, 41, 0.06);
-    --nav-item-background-active: rgba(183, 121, 31, 0.09);
+    --nav-item-background-active: rgba(183, 121, 31, 0.24);
 
     --scrollbar-bg: transparent;
-    --scrollbar-thumb-bg: rgba(88, 83, 66, 0.18);
-    --scrollbar-active-thumb-bg: rgba(88, 83, 66, 0.28);
+    --scrollbar-thumb-bg: #625d52b8;
+    --inkshade-scrollbar-hover-thumb-bg: #625d52d9;
+    --scrollbar-active-thumb-bg: #625d52ff;
 
     --graph-text: #625d52;
     --graph-line: #d8d2c3;
@@ -350,10 +351,11 @@ body.theme-dark {
     --nav-item-color-hover: #e9e6dc;
     --nav-item-color-active: #e9e6dc;
     --nav-item-background-hover: rgba(229, 229, 226, 0.06);
-    --nav-item-background-active: rgba(230, 191, 122, 0.12);
+    --nav-item-background-active: rgba(230, 191, 122, 0.20);
 
-    --scrollbar-thumb-bg: rgba(203, 199, 187, 0.16);
-    --scrollbar-active-thumb-bg: rgba(203, 199, 187, 0.24);
+    --scrollbar-thumb-bg: #bbb6a899;
+    --inkshade-scrollbar-hover-thumb-bg: #bbb6a8bf;
+    --scrollbar-active-thumb-bg: #bbb6a8e6;
 
     --graph-text: #bbb6a8;
     --graph-line: #3d3d3a;
@@ -362,6 +364,11 @@ body.theme-dark {
     --graph-node-focused: #e6bf7a;
     --graph-node-tag: #75b5bc;
     --graph-node-attachment: #9ab889;
+}
+
+/* Obsidian uses the active color for both hover and drag by default. */
+body.styled-scrollbars ::-webkit-scrollbar-thumb:hover:not(:active) {
+    background-color: var(--inkshade-scrollbar-hover-thumb-bg);
 }
 
 .workspace,
@@ -1101,9 +1108,12 @@ body.theme-dark .cm-quote {
 }
 
 .nav-file-title.is-active {
+    --nav-item-weight-active: 600;
     color: var(--nav-item-color-active);
     background-color: var(--nav-item-background-active);
-    font-weight: 600;
+    /* Keep the host's focus and rename rings on box-shadow. */
+    background-image: linear-gradient(to right, var(--text-accent) 3px, transparent 3px);
+    font-weight: var(--nav-item-weight-active);
 }
 
 /* Tabs */

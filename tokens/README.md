@@ -16,7 +16,8 @@
 
 - 画布用 `canvas`，正文用 `body`，标题和重点文字用 `ink`。
 - 次级文字用 `muted`，提示与占位文字用 `muted-soft`。默认明暗模式下，`editor` 的 `foreground-muted` 和 `foreground-subtle` 分别与这两项同步。
-- 编辑器光标和焦点环用 `primary`。正文链接和主按钮背景用 `text-accent`，悬停用 `text-accent-hover`，按钮文字用 `on-primary`。
+- 编辑器光标和常规焦点环用 `primary`。正文链接、主按钮背景和 Cursor / VS Code 状态栏焦点边框用 `text-accent`，链接与按钮悬停用 `text-accent-hover`，按钮文字用 `on-primary`。
+- Cursor / VS Code、Zed、Typora 和 Obsidian 默认用 `muted` 叠加透明度绘制滚动条滑块。滑块与背景的对比度从常态到悬停、拖动逐步提高。常态至少为 3:1，编辑器高对比度主题至少为 4.5:1。Zed 只定义常态与悬停。
 - 警告提示与终端标准黄用 `warning`。语法高亮按 `syntax` 映射，独立于界面状态色。
 - 正文标注、临时选区和搜索结果分别用 `highlight`、`text-selection` 和 `search-hit`。
 - 代码选区用 `editor` 下的 `selection`。搜索命中背景用 `find-match`，文字用 `find-foreground`。

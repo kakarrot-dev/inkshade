@@ -24,7 +24,11 @@ Codex 会分别保存浅色与深色主题，因此需要导入两次：
 | `semanticColors.diffRemoved` | `#7c1b13` | `#ea928a` | `colors.*.error` |
 | `semanticColors.skill` | `#2c6f75` | `#75b5bc` | `colors.*.accent-teal` |
 
-`contrast` 分别设为 `52` 与 `60`，以保留奶油纸张的柔和层次，并让深色模式中的边界清晰可辨。代码高亮基于 Codex 内置 `Absolutely` 主题，界面色仍由 Inkshade 覆盖。
+浅色与深色的 `contrast` 分别设为 `45` 和 `60`，避免客户端迁移旧设置时自动打开高对比度模式。代码高亮基于 Codex 内置 `Absolutely` 主题，界面色仍由 Inkshade 覆盖。
+
+## 侧栏滚动条
+
+滚动条由 Codex 绘制。浅色模式下若出现白色轨道和纯黑滑块，请检查「设置 → 外观 → 高对比度模式」。选「关」可恢复透明轨道，选「系统」则跟随系统的辅助功能设置。重新导入主题不会重置这个独立选项。
 
 ## 兼容性
 
